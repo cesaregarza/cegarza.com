@@ -35,6 +35,10 @@ APPLET_CATALOG = (
         "title": "Volume cancellation",
         "path": "applets/pagerank-volume-cancel.html",
     },
+    {
+        "title": "Hot 100 by alpha",
+        "path": "applets/hot-100-by-alpha.html",
+    },
 )
 
 
