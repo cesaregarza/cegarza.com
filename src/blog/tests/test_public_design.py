@@ -143,7 +143,7 @@ class PublicDesignTemplateTest(TestCase):
         self.assertNotContains(response, "lead-post__media--empty")
         self.assertNotContains(response, "lead graphic")
         self.assertContains(response, 'id="applets"')
-        self.assertContains(response, "3 interactive notes")
+        self.assertContains(response, "4 interactive notes")
         self.assertContains(response, "A representative technical field note")
         self.assertContains(response, "site-footer__inner")
 
