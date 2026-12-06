@@ -15,6 +15,8 @@ APPLET_INLINE_SCRIPT_HASHES = (
     "sha256-KgQZ474UAS9j3zo8WxGbWj+4bP4f3T+lOUqfdTZMSJs=",
     "sha256-2svO+pGuPmmPvv5RF/vvH4POgwfrKwYcFe8MN6mGEiU=",
     "sha256-l6bkXz93BMcC3viToBnVBss7AXM1ZfPnkJ/cAHDYvV4=",
+    "sha256-Acd1OYGxLCmf2yqwUiByJhJXYmhM+xzSdng+KAnDXb4=",
+    "sha256-s9DtZBCsf8pOfpyNmmRJZUcuiaKRcJEFKEWOV8GAmwE=",
 )
 
 

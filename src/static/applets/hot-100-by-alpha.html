@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hot 100 by Alpha</title>
+<script>
+  // Inside a post the blog also adds this class; setting it here first avoids a flash of the full layout.
+  try { if (window.self !== window.top) document.documentElement.classList.add("is-embedded"); }
+  catch (err) { document.documentElement.classList.add("is-embedded"); }
+</script>
+<style>
+@font-face { font-family: "Archivo"; src: url("/static/fonts/archivo-600-latin.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("/static/fonts/archivo-700-latin.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/static/fonts/ibm-plex-sans-400-latin.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/static/fonts/ibm-plex-sans-500-latin.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/static/fonts/ibm-plex-sans-600-latin.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/static/fonts/ibm-plex-mono-400-latin.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/static/fonts/ibm-plex-mono-500-latin.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/static/fonts/ibm-plex-mono-600-latin.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+
+  /* Layout: one console column on the blog's palette. Opened directly it is the full leaderboard;
+     inside a post (html.is-embedded) it drops the header and shows a compact top 10 that links to the full page. */
+  :root {
+    --bg: #0b1020;
+    --surface: #111827;
+    --sunk: #080d19;
+    --rule: rgba(255, 255, 255, 0.09);
+    --rule-soft: rgba(255, 255, 255, 0.06);
+    --text: #ffffff;
+    --text-2: #c9d1d9;
+    --muted: #8b949e;
+    --accent: #d946ef;
+    --accent-bright: #e879f9;
+    --accent-wash: rgba(217, 70, 239, 0.1);
+    --accent-line: rgba(217, 70, 239, 0.28);
+    --track: rgba(255, 255, 255, 0.14);
+    --up: #7dd3fc;
+    --down: #f472b6;
+    --font-head: "Archivo", "IBM Plex Sans", sans-serif;
+    --font-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", Menlo, Monaco, Consolas, monospace;
+    --radius: 2px;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f4f4f7; --surface: #ffffff; --sunk: #ffffff;
+      --rule: rgba(15, 20, 36, 0.12); --rule-soft: rgba(15, 20, 36, 0.08);
+      --text: #0f1424; --text-2: #4c5163; --muted: #5d6377;
+      --accent: #a21caf; --accent-bright: #a21caf;
+      --accent-wash: rgba(162, 28, 175, 0.08); --accent-line: rgba(162, 28, 175, 0.3);
+      --track: rgba(15, 20, 36, 0.12); --up: #0369a1; --down: #be185d;
+      color-scheme: light;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f4f4f7; --surface: #ffffff; --sunk: #ffffff;
+    --rule: rgba(15, 20, 36, 0.12); --rule-soft: rgba(15, 20, 36, 0.08);
+    --text: #0f1424; --text-2: #4c5163; --muted: #5d6377;
+    --accent: #a21caf; --accent-bright: #a21caf;
+    --accent-wash: rgba(162, 28, 175, 0.08); --accent-line: rgba(162, 28, 175, 0.3);
+    --track: rgba(15, 20, 36, 0.12); --up: #0369a1; --down: #be185d;
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.55 var(--font-ui);
+    padding-inline: 16px;
+    padding-block: 28px 48px;
+  }
+  .applet { max-width: 1000px; margin-inline: auto; display: grid; gap: 22px; }
+
+  header { display: grid; gap: 8px; border-bottom: 1px solid var(--rule); padding-bottom: 18px; }
+  .eyebrow {
+    font: 500 11.5px/1 var(--font-mono);
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent);
+  }
+  h1 {
+    margin: 0; font: 700 clamp(26px, 4.5vw, 36px)/1.1 var(--font-head);
+    letter-spacing: -0.01em; text-wrap: balance;
+  }
+  .lede { margin: 0; color: var(--text-2); max-width: 62ch; }
+  .formula {
+    font: 13px/1.6 var(--font-mono); color: var(--text-2);
+    border-left: 2px solid var(--accent-line); padding: 4px 0 4px 12px; margin: 4px 0 0;
+    overflow-x: auto;
+  }
+  .formula b { color: var(--text); font-weight: 600; }
+
+  .controls {
+    display: grid; gap: 18px 28px;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    padding-bottom: 20px; border-bottom: 1px solid var(--rule);
+  }
+  @media (max-width: 720px) { .controls { grid-template-columns: minmax(0, 1fr); } }
+  .field { display: grid; gap: 10px; min-width: 0; }
+  .label {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    font: 500 11.5px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+  }
+  .alpha-readout { font: 600 28px/1 var(--font-mono); color: var(--text); letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+  .alpha-readout span { color: var(--accent); }
+
+  input[type="range"] {
+    width: 100%; height: 22px; margin: 0; appearance: none; -webkit-appearance: none;
+    background: transparent; cursor: pointer; --fill: 50%;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px; border-radius: 9999px;
+    background: linear-gradient(90deg, var(--accent) 0 var(--fill), var(--track) var(--fill) 100%);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin-top: -6px;
+    border-radius: 50%; background: var(--accent-bright); border: 2px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--accent-line), 0 0 12px var(--accent-line);
+  }
+  input[type="range"]::-moz-range-track { height: 6px; border-radius: 9999px; background: var(--track); }
+  input[type="range"]::-moz-range-progress { height: 6px; border-radius: 9999px; background: var(--accent); }
+  input[type="range"]::-moz-range-thumb {
+    width: 16px; height: 16px; border-radius: 50%; background: var(--accent-bright); border: 2px solid var(--bg);
+  }
+  input[type="range"]:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 4px; }
+
+  .ticks { position: relative; height: 26px; margin-inline: 9px; }
+  .tick {
+    position: absolute; top: 0; transform: translateX(-50%);
+    font: 500 12px/1 var(--font-mono); color: var(--muted); background: none;
+    border: 1px solid var(--rule); border-radius: var(--radius); padding: 5px 6px; cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+  .tick:first-child { transform: translateX(-9px); }
+  .tick:hover { color: var(--text); border-color: var(--accent-line); }
+  .tick[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-line); background: var(--accent-wash); }
+  .tick-note { font: 12px/1.5 var(--font-mono); color: var(--muted); margin: 0; }
+  .tick-note b { color: var(--text-2); font-weight: 500; }
+
+  .range-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  select {
+    font: 500 14px/1 var(--font-mono); color: var(--text); background: var(--surface);
+    border: 1px solid var(--rule); border-radius: var(--radius); padding: 8px 10px;
+  }
+  select:focus-visible, button:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; }
+  .to { color: var(--muted); font: 13px var(--font-mono); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font: 500 12px/1 var(--font-mono); color: var(--text-2); background: none;
+    border: 1px solid var(--rule); border-radius: var(--radius); padding: 6px 8px; cursor: pointer;
+  }
+  .chip:hover { color: var(--text); border-color: var(--accent-line); }
+  .chip[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-line); background: var(--accent-wash); }
+
+  .summary {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px;
+    font: 12.5px/1.5 var(--font-mono); color: var(--muted);
+  }
+  .summary b { color: var(--text-2); font-weight: 500; }
+
+  .board { overflow-x: auto; border-top: 1px solid var(--rule); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th {
+    text-align: left; font: 500 11px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); padding: 12px 8px; border-bottom: 1px solid var(--rule); white-space: nowrap;
+  }
+  th.greek { text-transform: none; letter-spacing: 0.02em; }
+  td { padding: 10px 8px; border-bottom: 1px solid var(--rule-soft); vertical-align: baseline; }
+  tr:hover td { background: var(--accent-wash); }
+  .num { text-align: right; font-family: var(--font-mono); font-size: 13.5px; white-space: nowrap; }
+  .rank { color: var(--muted); width: 3ch; }
+  tr:nth-child(-n+3) .rank { color: var(--accent); font-weight: 600; }
+  .song { min-width: 0; }
+  .title { font-weight: 600; }
+  .artist { color: var(--text-2); font-size: 13.5px; }
+  .move { font: 500 12.5px var(--font-mono); white-space: nowrap; text-align: right; width: 7ch; }
+  .move.up { color: var(--up); }
+  .move.down { color: var(--down); }
+  .move.same { color: var(--muted); }
+  .weeks small { color: var(--muted); }
+  .score { color: var(--text); font-weight: 500; }
+  .bar { display: block; height: 2px; margin-top: 6px; background: var(--accent-line); }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+
+  .more { justify-self: start; }
+  .more button {
+    font: 500 13px/1 var(--font-mono); color: var(--text-2); background: none;
+    border: 1px solid var(--rule); border-radius: var(--radius); padding: 9px 12px; cursor: pointer;
+  }
+  .more button:hover { color: var(--text); border-color: var(--accent-line); }
+  footer { font: 12px/1.6 var(--font-mono); color: var(--muted); border-top: 1px solid var(--rule); padding-top: 14px; }
+  footer a { color: var(--accent); }
+  .status { font: 13px var(--font-mono); color: var(--muted); padding: 24px 8px; }
+
+  @media (max-width: 560px) {
+    .hide-sm { display: none; }
+    td, th { padding-inline: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  .examples { display: grid; gap: 10px; padding-bottom: 20px; border-bottom: 1px solid var(--rule); }
+  .example-note { margin: 0; font: 12.5px/1.6 var(--font-mono); color: var(--muted); max-width: 80ch; }
+  .example-note b { color: var(--text); font-weight: 500; }
+  tr.tracked td { background: var(--accent-wash); }
+  tr.tracked td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+  .tracked-elsewhere { color: var(--accent); }
+  .home { color: var(--muted); text-decoration: none; }
+  .home:hover { color: var(--accent); }
+  .full-link { display: none; }
+
+  /* Inside a blog post: the post supplies the title and context, the frame supplies the ground. */
+  html.is-embedded body { background: var(--sunk); padding: 16px; }
+  html.is-embedded .applet { gap: 14px; max-width: none; }
+  html.is-embedded header, html.is-embedded .examples, html.is-embedded .more, html.is-embedded #limit,
+  html.is-embedded .summary .edge-note, html.is-embedded .bar { display: none; }
+  html.is-embedded .controls { padding-bottom: 14px; gap: 14px 24px; }
+  html.is-embedded .alpha-readout { font-size: 22px; }
+  html.is-embedded td { padding-block: 7px; }
+  html.is-embedded td.song { max-width: 0; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html.is-embedded .song .title, html.is-embedded .song .artist { display: inline; }
+  html.is-embedded .song .artist::before { content: " · "; color: var(--muted); }
+  html.is-embedded .summary { align-items: center; }
+  html.is-embedded .label #range-weeks { display: none; }
+  html.is-embedded th { padding-block: 9px; }
+  html.is-embedded .artist { font-size: 12.5px; }
+  html.is-embedded footer { display: flex; font-size: 11.5px; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; padding-top: 10px; }
+  html.is-embedded .full-link {
+    display: inline-block; font: 500 12.5px/1 var(--font-mono); color: var(--accent); text-decoration: none;
+    border: 1px solid var(--accent-line); border-radius: var(--radius); padding: 8px 10px;
+  }
+  html.is-embedded .full-link:hover { background: var(--accent-wash); }
+  html.is-embedded .credit-long { display: none; }
+  html:not(.is-embedded) .credit-short { display: none; }
+</style>
+</head>
+<body>
+<main class="applet">
+  <header>
+    <div class="eyebrow"><a class="home" href="/writing/">← writing</a> · Chart Capsule</div>
+    <h1>Hot 100 by Alpha</h1>
+    <p class="lede">Every week a song spends on the Billboard Hot 100 earns points. Alpha decides how much a high position is worth. At α = 0 every week counts the same, so long runs win. As α rises, weeks near #1 count for more and big peaks overtake slow burns.</p>
+    <p class="formula"><b>week</b> = position<sup>−α</sup> &nbsp;·&nbsp; <b>score</b> = Σ weeks over the whole run × √(weeks in range ÷ weeks charted)</p>
+  </header>
+
+  <section class="controls" aria-label="Scoring controls">
+    <div class="field">
+      <div class="label"><label for="alpha">Alpha</label><output class="alpha-readout" id="alpha-out" for="alpha"><span>α</span> 0.50</output></div>
+      <input id="alpha" type="range" min="0" max="1.5" step="0.01" value="0.5">
+      <div class="ticks" id="ticks" aria-label="Chart Capsule alpha levels"></div>
+      <p class="tick-note" id="ratio"></p>
+    </div>
+    <div class="field">
+      <div class="label"><span>Years</span><span id="range-weeks"></span></div>
+      <div class="range-row">
+        <select id="from" aria-label="First year"></select>
+        <span class="to">to</span>
+        <select id="to" aria-label="Last year"></select>
+        <select id="limit" aria-label="Songs shown">
+          <option value="25">Top 25</option>
+          <option value="50" selected>Top 50</option>
+          <option value="100">Top 100</option>
+        </select>
+      </div>
+      <div class="chips" id="decades"></div>
+    </div>
+  </section>
+
+  <section class="examples" aria-labelledby="examples-label">
+    <div class="label"><span id="examples-label">Songs that peak in the middle</span></div>
+    <div class="chips" id="examples">
+      <button class="chip" type="button" data-title="You're Still The One" data-artist="Shania Twain" data-from="1990" data-to="1999">You're Still The One · 90s</button>
+      <button class="chip" type="button" data-title="I Will Survive" data-artist="Gloria Gaynor" data-from="1970" data-to="1979">I Will Survive · 70s</button>
+      <button class="chip" type="button" data-title="Le Freak" data-artist="Chic" data-from="1970" data-to="1979">Le Freak · 70s</button>
+      <button class="chip" type="button" data-title="Apologize" data-artist="Timbaland Featuring OneRepublic" data-from="2000" data-to="2009">Apologize · 00s</button>
+      <button class="chip" type="button" data-title="A Bar Song (Tipsy)" data-artist="Shaboozey" data-from="all" data-to="all">A Bar Song · all time</button>
+    </div>
+    <p class="example-note" id="example-note">Each of these ranks higher at some alpha between 0 and 1 than at either end. Pick one to jump to its best alpha, then drag the slider and watch it rise and fall.</p>
+  </section>
+
+  <div class="summary">
+    <span id="summary"></span>
+    <span class="edge-note">Weeks shown as <b>in range / whole run</b> when a run crosses the edge</span>
+    <a class="full-link" id="full-link" href="hot-100-by-alpha.html" target="_blank" rel="noopener">Open the full leaderboard ↗</a>
+  </div>
+
+  <div class="board">
+    <table>
+      <thead>
+        <tr>
+          <th class="num">#</th>
+          <th class="num greek" title="Places gained or lost against the α = 0 ranking for the same years">vs α 0</th>
+          <th>Song</th>
+          <th class="num hide-sm">Peak</th>
+          <th class="num" title="Weeks in the chosen years, of the song's whole run">Weeks</th>
+          <th class="num">Score</th>
+        </tr>
+      </thead>
+      <tbody id="rows"><tr><td colspan="6" class="status">Unpacking 68 years of charts…</td></tr></tbody>
+    </table>
+  </div>
+  <div class="more"><button id="more" type="button" hidden>Show 50 more</button></div>
+
+  <footer id="footer">
+    <span class="credit-long" id="credit"></span>
+    <span class="credit-short">Billboard Hot 100, 1958 to today · one week = position<sup>−α</sup></span>
+  </footer>
+</main>
+<script src="hot-100-by-alpha.data.js"></script>
+<script>
+
+const DATA = window.HOT100_DATA.hex;
+const LAST_WEEK = window.HOT100_DATA.last;
+const CAPSULE_ALPHAS = [0, 0.3, 0.5, 0.7, 1];
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n, d = 1) => n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+async function unpack() {
+  const bytes = new Uint8Array(DATA.length / 2);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(DATA.substr(i * 2, 2), 16);
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  const buf = new Uint8Array(await new Response(stream).arrayBuffer());
+  const view = new DataView(buf.buffer);
+  const weekCount = view.getUint32(0, true), songCount = view.getUint32(4, true), streamLen = view.getUint32(8, true);
+  let at = 22; // three u32s plus the 10-byte first chart date
+  const first = new Uint16Array(songCount), offset = new Uint32Array(songCount + 1);
+  for (let i = 0; i < songCount; i++, at += 6) {
+    first[i] = view.getUint16(at, true);
+    offset[i] = view.getUint32(at + 2, true);
+  }
+  offset[songCount] = streamLen;
+  const raw = buf.subarray(at, at + streamLen);
+  at += streamLen;
+  const year = new Uint16Array(weekCount);
+  for (let w = 0; w < weekCount; w++, at += 2) year[w] = view.getUint16(at, true);
+  const names = JSON.parse(new TextDecoder().decode(buf.subarray(at)));
+
+  // Expand to flat week/position arrays, with each song's slice in start[i]..start[i+1].
+  const start = new Uint32Array(songCount + 1), week = [], pos = [];
+  for (let i = 0; i < songCount; i++) {
+    start[i] = pos.length;
+    let w = first[i];
+    for (let b = offset[i]; b < offset[i + 1]; b++) {
+      if (raw[b] === 0) { w += raw[b + 1] | (raw[b + 2] << 8); b += 2; continue; }
+      week.push(w); pos.push(raw[b]); w++;
+    }
+  }
+  start[songCount] = pos.length;
+  return { songCount, year, names, start, week: Uint16Array.from(week), pos: Uint8Array.from(pos) };
+}
+
+function weekRange(data, fromYear, toYear) {
+  let lo = -1, hi = -1;
+  for (let w = 0; w < data.year.length; w++) {
+    if (data.year[w] >= fromYear && data.year[w] <= toYear) { if (lo < 0) lo = w; hi = w; }
+  }
+  return [lo, hi];
+}
+
+function score(data, alpha, lo, hi) {
+  const weight = new Float64Array(101);
+  for (let p = 1; p <= 100; p++) weight[p] = Math.pow(p, -alpha);
+  const out = [];
+  for (let i = 0; i < data.songCount; i++) {
+    let full = 0, inRange = 0, peak = 101;
+    const a = data.start[i], b = data.start[i + 1];
+    if (data.week[b - 1] < lo || data.week[a] > hi) continue;
+    for (let k = a; k < b; k++) {
+      const p = data.pos[k];
+      full += weight[p];
+      const w = data.week[k];
+      if (w >= lo && w <= hi) { inRange++; if (p < peak) peak = p; }
+    }
+    if (inRange === 0) continue;
+    const total = b - a;
+    out.push({ i, score: full * Math.sqrt(inRange / total), inRange, total, peak });
+  }
+  // Ties break by title, then performer, as Chart Capsule's own ranking does.
+  const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  out.sort((x, y) => y.score - x.score
+    || byText(data.names[x.i][0], data.names[y.i][0])
+    || byText(data.names[x.i][1], data.names[y.i][1]));
+  return out;
+}
+
+function boot(data) {
+  const years = [];
+  for (let y = data.year[0]; y <= data.year[data.year.length - 1]; y++) years.push(y);
+  const opts = years.map((y) => `<option value="${y}">${y}</option>`).join("");
+  $("from").innerHTML = opts; $("to").innerHTML = opts;
+  // A link from the embedded view carries its settings: ?alpha=0.7&from=2000&to=2009
+  const params = new URLSearchParams(location.search);
+  const pick = (name, fallback, ok) => { const v = params.get(name); return v !== null && ok(+v) ? v : fallback; };
+  const inYears = (y) => Number.isInteger(y) && y >= years[0] && y <= years[years.length - 1];
+  $("from").value = pick("from", "2000", inYears);
+  $("to").value = pick("to", "2009", inYears);
+  $("alpha").value = pick("alpha", "0.5", (a) => a >= 0 && a <= 1.5);
+  const embedded = document.documentElement.classList.contains("is-embedded");
+
+  const decades = [];
+  for (let d = Math.floor(years[0] / 10) * 10; d <= years[years.length - 1]; d += 10) decades.push(d);
+  $("decades").innerHTML = decades.map((d) => `<button class="chip" type="button" data-from="${Math.max(d, years[0])}" data-to="${Math.min(d + 9, years[years.length - 1])}">${String(d).slice(2)}s</button>`).join("")
+    + `<button class="chip" type="button" data-from="${years[0]}" data-to="${years[years.length - 1]}">All</button>`;
+
+  const slider = $("alpha");
+  $("ticks").innerHTML = CAPSULE_ALPHAS.map((a) => `<button class="tick" type="button" data-alpha="${a}" style="left:${(a / slider.max) * 100}%">${a.toFixed(1)}</button>`).join("");
+
+  let limit = embedded ? 10 : 50, shown = limit, baseKey = "", baseRank = new Map(), timer = 0;
+  let tracked = -1, trackedNote = "";
+  const introNote = $("example-note").innerHTML;
+  // Picking other years by hand ends the example: its caption describes the example's years.
+  const untrack = () => {
+    if (tracked < 0) return;
+    tracked = -1;
+    $("example-note").innerHTML = introNote;
+    document.querySelectorAll("#examples .chip").forEach((c) => c.setAttribute("aria-pressed", "false"));
+  };
+  const songIndex = new Map(data.names.map(([t, a], i) => [`${t}\u0000${a}`, i]));
+
+  function render() {
+    const alpha = parseFloat(slider.value);
+    let fromY = +$("from").value, toY = +$("to").value;
+    if (fromY > toY) { [fromY, toY] = [toY, fromY]; $("from").value = fromY; $("to").value = toY; }
+    const [lo, hi] = weekRange(data, fromY, toY);
+
+    slider.style.setProperty("--fill", `${(alpha / slider.max) * 100}%`);
+    $("alpha-out").innerHTML = `<span>α</span> ${alpha.toFixed(2)}`;
+    document.querySelectorAll(".tick").forEach((t) => t.setAttribute("aria-pressed", String(Math.abs(+t.dataset.alpha - alpha) < 0.005)));
+    document.querySelectorAll("#decades .chip").forEach((c) => c.setAttribute("aria-pressed", String(+c.dataset.from === fromY && +c.dataset.to === toY)));
+    const r10 = Math.pow(10, alpha), r40 = Math.pow(40, alpha);
+    $("ratio").innerHTML = `A week at #1 is worth <b>${fmt(r10, r10 < 10 ? 2 : 1)}</b> weeks at #10 and <b>${fmt(r40, r40 < 10 ? 2 : 1)}</b> at #40.`;
+
+    const key = `${lo}-${hi}`;
+    if (key !== baseKey) {
+      baseKey = key;
+      baseRank = new Map(score(data, 0, lo, hi).map((s, r) => [s.i, r]));
+    }
+    const ranked = score(data, alpha, lo, hi);
+    const top = ranked.slice(0, shown);
+    const best = top.length ? top[0].score : 1;
+    $("rows").innerHTML = top.map((s, r) => {
+      const [title, artist] = data.names[s.i];
+      const d = baseRank.get(s.i) - r;
+      const move = alpha === 0 || d === 0 ? `<td class="move same">·</td>`
+        : `<td class="move ${d > 0 ? "up" : "down"}">${d > 0 ? "▲" : "▼"} ${Math.abs(d)}</td>`;
+      return `<tr${s.i === tracked ? ' class="tracked"' : ""}><td class="num rank">${r + 1}</td>${move}<td class="song"><div class="title">${esc(title)}</div><div class="artist">${esc(artist)}</div><span class="bar" aria-hidden="true"><i style="width:${(s.score / best) * 100}%"></i></span></td><td class="num hide-sm">#${s.peak}</td><td class="num weeks">${s.inRange}${s.inRange < s.total ? `<small> / ${s.total}</small>` : ""}</td><td class="num score">${fmt(s.score, 2)}</td></tr>`;
+    }).join("") || `<tr><td colspan="6" class="status">No songs charted in those years.</td></tr>`;
+
+    $("range-weeks").textContent = `${hi - lo + 1} chart weeks`;
+    let trackedText = "";
+    if (tracked >= 0) {
+      const at = ranked.findIndex((s) => s.i === tracked);
+      trackedText = at < 0 ? "" : ` · <span class="tracked-elsewhere">${esc(data.names[tracked][0])} is #${at + 1} at α ${alpha.toFixed(2)}</span>`;
+      $("example-note").innerHTML = trackedNote;
+    }
+    $("summary").innerHTML = `<b>${ranked.length.toLocaleString("en-US")}</b> songs charted ${fromY === toY ? `in ${fromY}` : `${fromY}–${toY}`}${embedded ? " · top 10" : ""}${trackedText}`;
+    $("full-link").href = `hot-100-by-alpha.html?alpha=${alpha.toFixed(2)}&from=${fromY}&to=${toY}`;
+    const more = $("more");
+    more.hidden = shown >= ranked.length || shown >= 500;
+    more.textContent = `Show ${limit} more`;
+  }
+
+  const rankAt = (song, alpha, lo, hi) => score(data, alpha, lo, hi).findIndex((s) => s.i === song) + 1;
+  $("examples").addEventListener("click", (e) => {
+    const b = e.target.closest(".chip");
+    if (!b) return;
+    const song = songIndex.get(`${b.dataset.title}\u0000${b.dataset.artist}`);
+    if (song === undefined) return;
+    const fromY = b.dataset.from === "all" ? years[0] : +b.dataset.from;
+    const toY = b.dataset.to === "all" ? years[years.length - 1] : +b.dataset.to;
+    const [lo, hi] = weekRange(data, fromY, toY);
+    let bestAlpha = 0, bestRank = Infinity;
+    for (let k = 0; k <= 20; k++) {
+      const r = rankAt(song, k / 20, lo, hi);
+      if (r > 0 && r < bestRank) { bestRank = r; bestAlpha = k / 20; }
+    }
+    const r0 = rankAt(song, 0, lo, hi), r1 = rankAt(song, 1, lo, hi);
+    const span = fromY === years[0] && toY === years[years.length - 1] ? "all time" : `${fromY}–${toY}`;
+    tracked = song;
+    trackedNote = `<b>${esc(data.names[song][0])}</b>, ${esc(data.names[song][1])}, ${span}: #${r0} at α 0, <b>#${bestRank} at α ${bestAlpha.toFixed(2)}</b>, #${r1} at α 1. The highlighted row follows it as you drag.`;
+    document.querySelectorAll("#examples .chip").forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
+    $("from").value = fromY; $("to").value = toY; slider.value = bestAlpha;
+    shown = Math.max(limit, Math.min(500, Math.ceil(bestRank / limit) * limit));
+    render();
+  });
+  const schedule = () => { cancelAnimationFrame(timer); timer = requestAnimationFrame(render); };
+  slider.addEventListener("input", schedule);
+  $("ticks").addEventListener("click", (e) => { const t = e.target.closest(".tick"); if (t) { slider.value = t.dataset.alpha; render(); } });
+  $("decades").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (c) { untrack(); $("from").value = c.dataset.from; $("to").value = c.dataset.to; shown = limit; render(); } });
+  $("from").addEventListener("change", () => { untrack(); shown = limit; render(); });
+  $("to").addEventListener("change", () => { untrack(); shown = limit; render(); });
+  $("limit").addEventListener("change", () => { limit = shown = +$("limit").value; render(); });
+  $("more").addEventListener("click", () => { shown += limit; render(); });
+  $("credit").innerHTML = `Data: Billboard Hot 100 via the public <a href="https://github.com/utdata/rwd-billboard-data" target="_blank" rel="noopener">utdata/rwd-billboard-data</a> set, ${data.names.length.toLocaleString("en-US")} songs from August 1958 through the chart dated ${LAST_WEEK}. Scoring follows Chart Capsule: a song is one title and credit as printed on the chart.`;
+  render();
+}
+
+unpack().then(boot).catch((err) => {
+  $("rows").innerHTML = `<tr><td colspan="6" class="status">The chart data didn't load (${esc(String(err.message || err))}). It needs a browser with DecompressionStream support: a current Chrome, Edge, Firefox or Safari.</td></tr>`;
+});
+</script>
+</body>
+</html>
